@@ -6,6 +6,7 @@
 namespace WPTheme;
 
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/vite-dev.php';
 
 /**
  * Определяет режим Vite для исходников темы в локальном WordPress.
@@ -13,10 +14,7 @@ defined( 'ABSPATH' ) || exit;
  * @return bool Используется ли dev-сервер.
  */
 function uses_vite(): bool {
-	return 'local' === wp_get_environment_type()
-		&& (bool) WP_THEME_VITE_URL
-		&& is_file( get_template_directory() . '/src/js/main.js' )
-		&& is_file( get_template_directory() . '/src/styles/main.css' );
+	return (bool) WP_THEME_VITE_ENABLED && '' !== \WPThemeTools\dev_url();
 }
 
 /**
@@ -111,7 +109,7 @@ function enqueue_assets(): void {
 	$entries  = entry_points( $manifest, $dev );
 
 	if ( $dev ) {
-		$origin = rtrim( WP_THEME_VITE_URL, '/' );
+		$origin = \WPThemeTools\dev_url();
 		wp_enqueue_script_module( 'wp-theme-vite-client', $origin . '/@vite/client', array(), null );
 		foreach ( $entries as $entry ) {
 			$handle = 'wp-theme-' . md5( $entry );
@@ -156,7 +154,7 @@ function asset_url( string $path ): string {
 			return '';
 		}
 	}
-	$base = uses_vite() ? rtrim( WP_THEME_VITE_URL, '/' ) : get_template_directory_uri() . '/dist';
+	$base = uses_vite() ? \WPThemeTools\dev_url() : get_template_directory_uri() . '/dist';
 	return $base . '/' . implode( '/', array_map( 'rawurlencode', $parts ) );
 }
 

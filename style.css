@@ -1,3 +1,9 @@
 /*
- * Корневая таблица стилей для метаданных темы WordPress.
+ * Метаданные классической темы WordPress. Основные стили собираются через Vite.
+ *
+ * Theme Name: WP Site Template
+ * Version: 1.0.0
+ * Requires at least: 6.5
+ * Requires PHP: 7.4
+ * Text Domain: wp-site-template
  */

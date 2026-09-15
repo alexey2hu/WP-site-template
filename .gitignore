@@ -18,6 +18,8 @@ dist/
 
 # Operating-system files
 .DS_Store
+._*
+Desktop.ini
 Thumbs.db
 
 # Logs and temporary files
@@ -25,3 +27,5 @@ Thumbs.db
 *.tmp
 *.swp
 *~
+
+.vite-dev.json

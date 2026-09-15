@@ -1,79 +1,71 @@
 /*
- * Сброс стандартных браузерных стилей.
+ * Базовое выравнивание браузерных стилей с сохранением фокуса и нативных контролов.
  */
-* {
-	padding: 0;
-	margin: 0;
-	border: 0;
-}
 
-*, *:before, *:after {
-	-moz-box-sizing: border-box;
-	-webkit-box-sizing: border-box;
+*,
+*::before,
+*::after {
 	box-sizing: border-box;
 }
 
-:focus, :active {
-	outline: none;
-}
-
-a:focus, a:active {
-	outline: none;
-}
-
-nav, footer, header, aside {
-	display: block;
-}
-
-html, body {
-	height: 100%;
-	width: 100%;
-	font-size: 100%;
-	line-height: 1;
-	-ms-text-size-adjust: 100%;
-	-moz-text-size-adjust: 100%;
+html {
 	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 }
 
-input, button, textarea {
-	font-family: inherit;
+body {
+	margin: 0;
 }
 
-input::-ms-clear {
-	display: none;
+h1, h2, h3, h4, h5, h6,
+p, figure, blockquote, dl, dd {
+	margin: 0;
 }
 
-button {
-	cursor: pointer;
-	background: none;
-}
-
-button::-moz-focus-inner {
-	padding: 0;
-	border: 0;
-}
-
-a, a:visited {
-	text-decoration: none;
-}
-
-a:hover {
-	text-decoration: none;
-}
-
-ul li {
-	list-style: none;
-}
-
-img {
-	vertical-align: top;
-}
-
-h1, h2, h3, h4, h5, h6 {
-	font-size: inherit;
-	font-weight: inherit;
-}
-
-a {
+button,
+input,
+select,
+textarea {
+	font: inherit;
 	color: inherit;
+}
+
+button,
+select {
+	text-transform: none;
+}
+
+button,
+input[type="button"],
+input[type="reset"],
+input[type="submit"] {
+	-webkit-appearance: button;
+	appearance: button;
+}
+
+button:enabled,
+input[type="button"]:enabled,
+input[type="reset"]:enabled,
+input[type="submit"]:enabled {
+	cursor: pointer;
+}
+
+textarea {
+	resize: vertical;
+}
+
+img,
+video {
+	max-width: 100%;
+	height: auto;
+	vertical-align: middle;
+}
+
+table {
+	border-collapse: collapse;
+	border-spacing: 0;
+}
+
+[hidden]:not([hidden="until-found"]) {
+	display: none !important;
 }

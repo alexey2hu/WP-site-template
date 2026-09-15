@@ -2,6 +2,7 @@
  * @file Настройка Vite: точки входа, статические ресурсы и параметры сборки.
  */
 
+import { wordpressDev } from './scripts/vite-dev.mjs';
 import { existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
@@ -26,6 +27,7 @@ function pageEntries(directory, extension) {
 }
 
 export default defineConfig({
+	plugins: [wordpressDev()],
   root,
   base: './',
   // Копируется целиком: PHP может ссылаться на dist/images/, icons/, fonts/.
@@ -42,13 +44,12 @@ export default defineConfig({
     modulePreload: { polyfill: false },
   },
   server: {
-    host: '127.0.0.1',
-    port: 5173,
-    strictPort: true,
-    origin: 'http://127.0.0.1:5173',
-    cors: {
-      // Local: основной домен, подсайты мультисайта и loopback-адреса.
-      origin: /^https?:\/\/(?:(?:[a-z0-9-]+\.)+local|(?:[a-z0-9-]+\.)*localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i,
-    },
-  },
+		host: '127.0.0.1',
+		port: 5173,
+		strictPort: true,
+		origin: 'http://127.0.0.1:5173',
+		cors: {
+			origin: /^https?:\/\/(?:(?:[a-z0-9-]+\.)+local|(?:[a-z0-9-]+\.)*localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i,
+		},
+	},
 });

@@ -1,4 +1,10 @@
 <?php
 /**
- * Подвал сайта, служебные вызовы WordPress и завершение HTML-документа.
+ * Завершение HTML-документа и вывод подключённых ресурсов WordPress.
  */
+
+defined( 'ABSPATH' ) || exit;
+wp_footer();
+?>
+</body>
+</html>
