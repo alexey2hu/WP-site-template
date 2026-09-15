@@ -1,0 +1,27 @@
+# Правила исключения зависимостей, сборок и локальных служебных файлов из Git.
+
+# Dependencies and generated theme packages
+node_modules/
+build/
+dist/
+
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+!.env.deploy.example
+
+# Editors
+.idea/
+.vscode/
+*.code-workspace
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+*~

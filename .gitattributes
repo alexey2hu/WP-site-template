@@ -1,0 +1,11 @@
+# Правила Git для текстовых файлов и единых окончаний строк.
+
+* text=auto
+
+*.php text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.scss text eol=lf
+*.css text eol=lf

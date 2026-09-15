@@ -1,0 +1,18 @@
+{
+  "description": "Зависимости и npm-команды для разработки и упаковки темы WordPress.",
+  "name": "wp-theme-tooling",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run dist",
+    "dist": "node scripts/package-theme.mjs"
+  },
+  "devDependencies": {
+    "vite": "8.3.0",
+    "yazl": "3.3.1"
+  }
+}

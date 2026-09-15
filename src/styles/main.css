@@ -1,0 +1,9 @@
+/*
+ * Точка входа для подключения общих CSS-файлов всех страниц.
+ */
+
+@import "./base/reset.css";
+@import "./base/variables.css";
+@import "./base/globals.css";
+@import "./layout/header.css";
+@import "./layout/footer.css";
