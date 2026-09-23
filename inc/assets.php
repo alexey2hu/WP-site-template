@@ -35,6 +35,25 @@ function manifest(): array {
 }
 
 /**
+ * Возвращает версию родительской темы для cache busting production-ресурсов.
+ *
+ * @return string Версия из заголовка style.css.
+ */
+function asset_version(): string {
+	static $version = null;
+	if ( null === $version ) {
+		$headers = get_file_data(
+			get_template_directory() . '/style.css',
+			array( 'version' => 'Version' ),
+			'theme'
+		);
+		$version = (string) ( $headers['version'] ?? '' );
+	}
+
+	return $version;
+}
+
+/**
  * Выбирает общие ресурсы и существующие ресурсы текущей страницы.
  *
  * @param array $manifest Манифест production-сборки.
@@ -123,6 +142,7 @@ function enqueue_assets(): void {
 	}
 
 	$base    = get_template_directory_uri() . '/dist/';
+	$version = asset_version();
 	$visited = array();
 	$styles  = array();
 	$scripts = array();
@@ -134,10 +154,10 @@ function enqueue_assets(): void {
 		}
 	}
 	foreach ( array_keys( $styles ) as $file ) {
-		wp_enqueue_style( 'wp-theme-' . md5( $file ), $base . $file, array(), null );
+		wp_enqueue_style( 'wp-theme-' . md5( $file ), $base . $file, array(), $version );
 	}
 	foreach ( array_keys( $scripts ) as $file ) {
-		wp_enqueue_script_module( 'wp-theme-' . md5( $file ), $base . $file, array(), null );
+		wp_enqueue_script_module( 'wp-theme-' . md5( $file ), $base . $file, array(), $version );
 	}
 }
 
@@ -154,8 +174,11 @@ function asset_url( string $path ): string {
 			return '';
 		}
 	}
-	$base = uses_vite() ? \WPThemeTools\dev_url() : get_template_directory_uri() . '/dist';
-	return $base . '/' . implode( '/', array_map( 'rawurlencode', $parts ) );
+	$dev  = uses_vite();
+	$base = $dev ? \WPThemeTools\dev_url() : get_template_directory_uri() . '/dist';
+	$url  = $base . '/' . implode( '/', array_map( 'rawurlencode', $parts ) );
+
+	return $dev ? $url : add_query_arg( 'ver', asset_version(), $url );
 }
 
 add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\\enqueue_assets' );

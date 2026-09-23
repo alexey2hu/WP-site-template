@@ -3,7 +3,7 @@
  */
 
 import { createWriteStream } from 'node:fs';
-import { copyFile, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, isAbsolute, join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
@@ -23,6 +23,28 @@ const optionalFiles = [
   'screenshot.png', 'screenshot.jpg', 'LICENSE', 'LICENSE.txt', 'LICENSE.md',
 ];
 const releaseDirectories = ['inc', 'template-parts', 'page-templates', 'languages'];
+
+/**
+ * Повышает patch-компонент версии темы в заголовке style.css.
+ *
+ * @param {string} source Содержимое style.css.
+ * @returns {{ source: string, version: string }} Обновлённый файл и новая версия.
+ */
+function bumpThemeVersion(source) {
+  const pattern = /^([ \t/*#@]*Version:[ \t]*)(\d+)\.(\d+)\.(\d+)([ \t]*(?:\*\/)?[ \t]*)(\r?\n|$)/im;
+  const match = source.match(pattern);
+  if (!match) {
+    throw new Error('В начале style.css нужна версия в формате Version: X.Y.Z.');
+  }
+
+  const version = `${match[2]}.${match[3]}.${BigInt(match[4]) + 1n}`;
+  return {
+    source: source.replace(pattern, (_line, prefix, _major, _minor, _patch, suffix, newline) => (
+      `${prefix}${version}${suffix}${newline}`
+    )),
+    version,
+  };
+}
 
 function isPlaceholder(name) {
   return name.startsWith('.') || ['node_modules', '__MACOSX', 'Thumbs.db', 'AGENTS.md'].includes(name)
@@ -78,10 +100,10 @@ function isPhpPlaceholder(source) {
   return /^\s*(?:\?>\s*)?$/.test(withoutHeader);
 }
 
-async function themeFiles() {
+async function themeFiles(overrides = new Map()) {
   const files = [];
   for (const path of [...requiredFiles, ...optionalFiles]) {
-    const source = join(root, path);
+    const source = overrides.get(path) ?? join(root, path);
     const info = await inspect(source);
     if (!info && !requiredFiles.includes(path)) continue;
     if (!info?.isFile()) throw new Error(`Нет обязательного файла или вместо файла папка: ${path}`);
@@ -90,7 +112,8 @@ async function themeFiles() {
     if (!empty) files.push({ source, path });
   }
 
-  const style = (await readFile(join(root, 'style.css'))).subarray(0, 8192).toString('utf8').replace(/\r/g, '\n');
+  const stylePath = overrides.get('style.css') ?? join(root, 'style.css');
+  const style = (await readFile(stylePath)).subarray(0, 8192).toString('utf8').replace(/\r/g, '\n');
   const themeName = style.match(/^[ \t/*#@]*Theme Name:(.*)$/im)?.[1].replace(/\*\/.*/, '').trim();
   if (!themeName) {
     throw new Error('В начале style.css нужен комментарий с непустым полем Theme Name.');
@@ -163,15 +186,22 @@ async function main() {
     throw new Error('Имя папки темы должно содержать латиницу, цифры, дефисы или _. Можно передать --slug=my-theme.');
   }
 
-  const files = await themeFiles();
-  // Проверка исходных статических ресурсов до того, как Vite их скопирует.
-  await walk(join(root, 'src/assets'));
   await mkdir(output, { recursive: true });
   if (!(await inspect(output))?.isDirectory()) throw new Error('dist должна быть обычной папкой.');
 
   const temporary = await mkdtemp(join(tmpdir(), 'wp-theme-package-'));
   let delivery;
+  let styleDelivery;
   try {
+    const stylePath = join(root, 'style.css');
+    const bumped = bumpThemeVersion(await readFile(stylePath, 'utf8'));
+    const versionedStyle = join(temporary, 'style.css');
+    await writeFile(versionedStyle, bumped.source);
+
+    const files = await themeFiles(new Map([['style.css', versionedStyle]]));
+    // Проверка исходных статических ресурсов до того, как Vite их скопирует.
+    await walk(join(root, 'src/assets'));
+
     const assetsDirectory = join(temporary, 'dist');
     await build({
       root,
@@ -190,6 +220,12 @@ async function main() {
     delivery = await mkdtemp(join(output, '.package-'));
     const stagedZip = join(delivery, `${slug}.zip`);
     await copyFile(zip, stagedZip);
+
+    // Исходная версия меняется только после успешных сборки, проверки и упаковки.
+    styleDelivery = await mkdtemp(join(root, '.version-'));
+    const stagedStyle = join(styleDelivery, 'style.css');
+    await copyFile(versionedStyle, stagedStyle);
+    await rename(stagedStyle, stylePath);
     await rename(stagedZip, join(output, `${slug}.zip`));
 
     // Убираем только пустую заготовку манифеста из исходной структуры.
@@ -204,8 +240,9 @@ async function main() {
       await rm(placeholder);
       if ((await readdir(manifestDirectory)).length === 0) await rm(manifestDirectory, { recursive: true });
     }
-    console.log(`\nГотово: dist/${slug}.zip (${files.length} файлов).`);
+    console.log(`\nГотово: dist/${slug}.zip, версия ${bumped.version} (${files.length} файлов).`);
   } finally {
+    if (styleDelivery) await rm(styleDelivery, { recursive: true, force: true });
     if (delivery) await rm(delivery, { recursive: true, force: true });
     await rm(temporary, { recursive: true, force: true });
   }
