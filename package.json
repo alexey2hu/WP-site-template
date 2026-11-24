@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run dist",
-    "dist": "node scripts/package-theme.mjs"
+    "dist": "node scripts/package-theme.mjs",
+    "check:release": "node scripts/release-check.mjs"
   },
   "devDependencies": {
     "vite": "8.3.0",
