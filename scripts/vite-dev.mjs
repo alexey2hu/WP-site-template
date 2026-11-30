@@ -26,7 +26,11 @@ export function wordpressDev(themeDirectory = '.') {
 				response.end(token);
 			});
 			server.httpServer.once('listening', () => {
-				writeFileSync(marker, JSON.stringify({ url: server.config.server.origin, token }));
+				const { port } = server.httpServer.address();
+				const origin = `http://127.0.0.1:${port}`;
+				// Vite может выбрать другой порт: ссылки на ресурсы и метка должны совпадать.
+				server.config.server.origin = origin;
+				writeFileSync(marker, JSON.stringify({ url: origin, token }));
 			});
 			const stop = () => {
 				cleanup();

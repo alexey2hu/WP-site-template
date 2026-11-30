@@ -4,6 +4,8 @@
 node_modules/
 build/
 dist/
+/.package-*/
+/.qa/
 
 # Local secrets and environment overrides
 .env

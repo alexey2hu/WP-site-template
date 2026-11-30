@@ -10,9 +10,12 @@
     "dev": "vite",
     "build": "npm run dist",
     "dist": "node scripts/package-theme.mjs",
-    "check:release": "node scripts/release-check.mjs"
+    "check:release": "node scripts/release-check.mjs",
+    "check:site": "node scripts/check-site.mjs",
+    "check:layout": "node scripts/check-site.mjs --phase layout"
   },
   "devDependencies": {
+    "playwright": "1.62.1",
     "vite": "8.3.0",
     "yazl": "3.3.1"
   }

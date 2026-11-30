@@ -19,7 +19,7 @@ const output = join(root, 'dist');
 const requiredFiles = ['style.css', 'functions.php', 'index.php'];
 const optionalFiles = [
   'front-page.php', 'page.php', '404.php', 'header.php', 'footer.php',
-  'privacy-policy.php', 'page-about.php', 'page-contacts.php',
+  'privacy-policy.php',
   'screenshot.png', 'screenshot.jpg', 'LICENSE', 'LICENSE.txt', 'LICENSE.md',
 ];
 const releaseDirectories = ['inc', 'template-parts', 'page-templates', 'languages'];

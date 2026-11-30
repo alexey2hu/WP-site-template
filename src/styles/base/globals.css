@@ -11,3 +11,22 @@ body {
 	outline: 2px solid currentColor;
 	outline-offset: 3px;
 }
+
+/* Нативный переход сохраняет обычную навигацию в браузерах без поддержки. */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+
+	::view-transition-group(root),
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation-duration: 160ms;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
+	}
+}

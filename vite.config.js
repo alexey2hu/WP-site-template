@@ -46,8 +46,7 @@ export default defineConfig({
   server: {
 		host: '127.0.0.1',
 		port: 5173,
-		strictPort: true,
-		origin: 'http://127.0.0.1:5173',
+		strictPort: false,
 		cors: {
 			origin: /^https?:\/\/(?:(?:[a-z0-9-]+\.)+local|(?:[a-z0-9-]+\.)*localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i,
 		},

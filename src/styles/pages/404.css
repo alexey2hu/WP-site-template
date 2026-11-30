@@ -1,0 +1,49 @@
+/* Страница несуществующего адреса; шрифт и цвета наследуются от сайта. */
+
+.not-found {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1.5rem;
+	min-height: 65svh;
+	width: min(100%, 52rem);
+	margin-inline: auto;
+	padding: clamp(2rem, 8vw, 6rem) 1.25rem;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+.not-found__code {
+	font-size: clamp(4rem, 15vw, 8rem);
+	font-weight: 700;
+	line-height: 1;
+	color: var(--color-accent, currentColor);
+}
+
+.not-found h1 {
+	font-size: clamp(1.75rem, 5vw, 3rem);
+	line-height: 1.2;
+}
+
+.not-found__description {
+	max-width: 38ch;
+}
+
+.not-found__home {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.75rem;
+	max-width: 100%;
+	padding: 0.75rem 1.5rem;
+	border: 1px solid currentColor;
+	border-radius: var(--border-radius, 0.5rem);
+	color: var(--color-accent, currentColor);
+	text-decoration: none;
+	text-underline-offset: 0.2em;
+}
+
+.not-found__home:hover {
+	text-decoration: underline;
+}

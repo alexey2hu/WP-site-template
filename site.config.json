@@ -1,5 +1,5 @@
 {
-  "slug": "WP-site-template",
+  "slug": "wp-site-template",
   "modules": {
     "forms": false,
     "multilingual": false
@@ -8,9 +8,7 @@
     "figmaUrl": null
   },
   "languages": {
-    "enabled": [
-      "ru"
-    ],
+    "enabled": ["ru"],
     "default": "ru",
     "adapter": null
   }

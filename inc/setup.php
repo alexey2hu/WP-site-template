@@ -13,6 +13,7 @@ defined( 'ABSPATH' ) || exit;
  * @return void
  */
 function setup(): void {
+	load_theme_textdomain( 'wp-site-template', get_template_directory() . '/languages' );
 	add_theme_support( 'title-tag' );
 	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
 }

@@ -1,7 +1,7 @@
 <?php
 /**
- * Макет политики конфиденциальности: использует общий вывод до появления отдельного макета.
+ * Назначенная в WordPress политика использует общий шаблон документов.
  */
 
 defined( 'ABSPATH' ) || exit;
-require __DIR__ . '/index.php';
+require __DIR__ . '/page-templates/document.php';
